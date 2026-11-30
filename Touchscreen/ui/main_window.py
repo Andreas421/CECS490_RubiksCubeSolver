@@ -1,10 +1,15 @@
+from pathlib import Path
+
 from PyQt5.QtCore import QMetaObject, Qt, QThread, pyqtSignal
+from PyQt5.QtGui import QPixmap
 from PyQt5.QtWidgets import (
-    QGridLayout, QLabel, QMainWindow, QPushButton, QShortcut, QVBoxLayout, QWidget
+    QGridLayout, QHBoxLayout, QLabel, QMainWindow, QPushButton, QShortcut, QVBoxLayout, QWidget
 )
 
 from robot_worker import RobotWorker
 from ui.camera_view import CameraView
+
+CUBE_IMAGE = Path(__file__).resolve().parent.parent / "assets" / "cube.jpg"
 
 STYLE = """
 QWidget { background: #151b23; color: #f2f5f8; font-size: 17px; }
@@ -58,7 +63,14 @@ class MainWindow(QMainWindow):
         grid.addWidget(self.camera_view, 0, 0)
         grid.addLayout(side, 0, 1)
         self.solution_label.setFixedHeight(64)
-        grid.addWidget(self.solution_label, 1, 0, 1, 2)
+        cube_image = QLabel()
+        cube_image.setPixmap(QPixmap(str(CUBE_IMAGE)))
+        cube_image.setScaledContents(True)
+        cube_image.setFixedSize(67, 64)
+        bottom = QHBoxLayout()
+        bottom.addWidget(self.solution_label, 1)
+        bottom.addWidget(cube_image)
+        grid.addLayout(bottom, 1, 0, 1, 2)
         grid.setColumnStretch(0, 1)
         grid.setColumnMinimumWidth(1, 220)
         # Keep long messages from resizing the camera view
