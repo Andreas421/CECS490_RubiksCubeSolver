@@ -29,7 +29,7 @@ class MainWindow(QMainWindow):
     scan_requested = pyqtSignal()
     solve_requested = pyqtSignal()
 
-    def __init__(self, demo=True):
+    def __init__(self, demo=True, motor_port=None):
         super().__init__()
         self.setWindowTitle("K.I.R.C." + (" (Demo)" if demo else ""))
         self.setMinimumSize(800, 480)
@@ -84,7 +84,7 @@ class MainWindow(QMainWindow):
 
         # The worker owns the camera and motors. Signals safely update the UI.
         self.worker_thread = QThread(self)
-        self.worker = RobotWorker(demo)
+        self.worker = RobotWorker(demo, motor_port)
         self.worker.moveToThread(self.worker_thread)
         self.worker_thread.started.connect(self.worker.start)
         self.scan_requested.connect(self.worker.scan)

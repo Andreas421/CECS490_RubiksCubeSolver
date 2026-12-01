@@ -6,7 +6,7 @@ import threading
 from PyQt5.QtCore import QObject, QTimer, pyqtSignal, pyqtSlot
 from PyQt5.QtGui import QImage
 
-from motor_controller import SimulatedMotorController
+from motor_controller import ArduinoMotorController, SimulatedMotorController
 from scan_engine import ScanEngine, SimulatedCamera
 
 PREVIEW_MS = 100  # About 10 frames per second, to keep CPU use low
@@ -80,11 +80,12 @@ class RobotWorker(QObject):
     solution = pyqtSignal(list, int)    # Moves, current move (-1 = none)
     state = pyqtSignal(bool, bool, bool)  # Busy, can_scan, can_solve
 
-    def __init__(self, demo=True):
+    def __init__(self, demo=True, motor_port=None):
         super().__init__()
         self.demo = demo
-        # HARDWARE: for camera mode, replace None with an ArduinoMotorController
-        # once its serial port, firmware, U/D turns and safety stop are tested.
+        # Camera mode only drives real motors when a serial port is given
+        # (main.py --port). The Arduino is connected in start(), on this thread.
+        self.motor_port = None if demo else motor_port
         self.motor = SimulatedMotorController() if demo else None
         self.camera = None
         self.timer = None
@@ -98,6 +99,7 @@ class RobotWorker(QObject):
             self.status.emit("Demo ready", False)
             self._send_state()
         else:
+            self._connect_motors()
             self.timer = QTimer(self)
             self.timer.timeout.connect(self._preview)
             self.retry_timer = QTimer(self)
@@ -115,10 +117,21 @@ class RobotWorker(QObject):
             message = "Camera ready"
             if self.motor is None:
                 message += ". Motors not connected."
+                if self.motor_port is not None:
+                    message += f" Check the Arduino on {self.motor_port} and restart."
             self.status.emit(message, False)
             self._send_state()
         except Exception as error:
             self._camera_failed(error)
+
+    def _connect_motors(self):
+        if self.motor_port is None:
+            return
+        try:
+            self.motor = ArduinoMotorController.open(self.motor_port)
+        except Exception as error:
+            self.motor = None
+            print(f"Arduino connection failed on {self.motor_port}: {error}")
 
     def _camera_failed(self, error):
         # There is no on-screen exit, so recover without restarting the app
@@ -149,6 +162,12 @@ class RobotWorker(QObject):
             self.timer.stop()
             self.retry_timer.stop()
         self._close_camera()
+        motor, self.motor = self.motor, None
+        if motor is not None:
+            try:
+                motor.close()
+            except Exception as error:
+                print("Error closing motors:", error)
 
     def _can_scan(self):
         return self.motor is not None and (self.demo or self.camera is not None)
