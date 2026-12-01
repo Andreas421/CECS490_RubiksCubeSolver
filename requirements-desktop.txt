@@ -1,0 +1,4 @@
+-r requirements.txt
+numpy
+opencv-python
+PyQt5>=5.15,<6

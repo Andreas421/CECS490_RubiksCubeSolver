@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kirc"
+version = "0.1.0"
+description = "K.I.R.C. touchscreen cube scanner and solver"
+requires-python = ">=3.9"
+dependencies = ["numpy", "kociemba==1.2.1", "pyserial>=3.5,<4"]
+
+[project.optional-dependencies]
+desktop = ["PyQt5>=5.15,<6", "opencv-python"]
+test = ["pytest>=7"]
+
+[project.scripts]
+kirc = "kirc.ui.app:main"
+
+[tool.setuptools.packages.find]
+include = ["kirc*"]
+
+[tool.setuptools.package-data]
+"kirc.ui" = ["assets/*.jpg"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
