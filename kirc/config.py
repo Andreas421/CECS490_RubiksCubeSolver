@@ -50,7 +50,7 @@ color_ranges = {
 
 # Camera/scanner settings
 CAMERA_INDEX = 0        # Camera device number
-BOX_SIZE = 180          # Size of 3x3 detection grid
+BOX_SIZE = 450          # Size of 3x3 detection grid
 MIN_COLOR_PIXELS = 150 # Minimum pixels required to identify a color
 
 # Match existing color_ranges to the new detector
